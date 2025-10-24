@@ -1,0 +1,85 @@
+
+import time
+import random
+import pytest
+from datetime import date
+from faker import Faker
+from selenium import webdriver
+from selenium.webdriver.common.by import By
+from selenium.webdriver.common.keys import Keys
+from selenium.webdriver.common.action_chains import ActionChains
+from selenium.webdriver.support.select import Select
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
+from selenium.webdriver.chrome.options import Options
+from selenium.webdriver.common.window import WindowTypes
+
+global driver
+
+
+class TestAlertFrameWindows:
+
+    @pytest.fixture()
+    def launch_browser_alert_frames_windows(self):
+        global driver
+
+        download_in_path = 'C:\\Users\\arssa\\Downloads\\test_downalod\\'
+        chrome_options = Options()
+        prefs = {
+            "download.default_directory": download_in_path,
+            "download.prompt_for_download": False,
+            "download.directory_upgrade": True,
+            "safebrowsing.enabled": False  # Optional: Disable safe browsing warnings
+        }
+        chrome_options.add_experimental_option("prefs", prefs)
+        # driver creation
+        driver = webdriver.Chrome(options=chrome_options)
+
+        driver.get("https://www.tutorialspoint.com/selenium/practice/alerts.php")
+        time.sleep(5)
+        driver.maximize_window()
+        driver.refresh()
+        time.sleep(5)
+        yield
+        driver.close()
+        driver.quit()
+
+
+
+    def test_windows(self, launch_browser_alert_frames_windows):
+        driver.find_element(By.XPATH, '//a[normalize-space()="Browser Windows"]').click()
+        time.sleep(5)
+        current_window = driver.current_window_handle
+        driver.find_element(By.XPATH, '//button[normalize-space()="New Tab"]').click()
+        time.sleep(5)
+        all_handles = driver.window_handles
+        new_tab = ""
+        for x in all_handles:
+            if x != current_window:
+                new_tab = x
+                driver.switch_to.window(x)
+                driver.find_element(By.XPATH, '//a[@href="https://www.tutorialspoint.com"]').click()
+                time.sleep(5)
+        driver.refresh()
+        time.sleep(5)
+        driver.find_element(By.XPATH, '//a[normalize-space()="Courses" and @class="nav__link"]').click()
+        time.sleep(5)
+        driver.execute_script("window.scrollTo(0, 1800)")
+        time.sleep(10)
+        element = driver.find_element(By.XPATH, '//a[normalize-space()="MS Excel Online Training Course"]').text
+        print(element)
+        driver.find_element(By.XPATH, '//a[normalize-space()="MS Excel Online Training Course"]').click()
+        time.sleep(5)
+        driver.switch_to.window(current_window)
+        time.sleep(5)
+        driver.find_element(By.XPATH, '//button[normalize-space()="New Window"]').click()
+        time.sleep(5)
+        new_handles = driver.window_handles
+        print(new_handles)
+        print(f"Parent : {current_window}")
+        print(f"New_tab : {new_tab}")
+
+        #driver.switch_to.new_window(WindowTypes.WINDOW)
+        #time.sleep(5)
+        #driver.find_element(By.XPATH, '//a[@href="https://www.tutorialspoint.com"]').click()
+        #time.sleep(5)
